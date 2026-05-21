@@ -1,0 +1,88 @@
+-- CREATE THE DATABASE
+create database Ecommerce_Project ; 
+use Ecommerce_Project;
+ 
+-- CREATE ALL 7 TABLES
+
+-- 1.  CATEGORIES
+CREATE TABLE categories (
+    id INT PRIMARY KEY,
+    category_name VARCHAR(255) NOT NULL
+); 
+
+-- 2. CATEGORY SEGMENT MAPPING 
+CREATE TABLE category_segment_mapping (
+    id INT PRIMARY KEY,
+    category_name VARCHAR(255) NOT NULL,
+    primary_segment VARCHAR(100) NOT NULL,
+    secondary_segments VARCHAR(500)
+); 
+
+-- 3. PRODUCTS
+CREATE TABLE products (
+    asin VARCHAR(20) PRIMARY KEY,
+    title TEXT,
+    imgUrl TEXT,
+    productURL TEXT,
+    stars DECIMAL(3,2),
+    reviews INT,
+    price DECIMAL(10,2),
+    listPrice DECIMAL(10,2),
+    category_id INT,
+    isBestSeller VARCHAR(10),   -- Stores True / False
+    boughtInLastMonth INT,
+    FOREIGN KEY (category_id) REFERENCES categories(id)
+);
+-- 4. TARGET ADs
+CREATE TABLE target_ads (
+    ad_id VARCHAR(50) PRIMARY KEY,
+    product_id VARCHAR(20),
+    ad_image_url VARCHAR(500),
+    gcs_image_uri VARCHAR(500),
+    FOREIGN KEY (product_id) REFERENCES products(asin)
+);
+
+-- 5. USERS
+CREATE TABLE users (
+    user_id VARCHAR(20) PRIMARY KEY,
+    primary_category_id INT,
+    primary_segment VARCHAR(100),
+    secondary_category_ids VARCHAR(200),
+    secondary_segments VARCHAR(500),
+    age_group VARCHAR(20),
+    gender VARCHAR(20),
+    country VARCHAR(50),
+    preferred_device VARCHAR(20),
+    FOREIGN KEY (primary_category_id) REFERENCES categories(id)
+);
+
+-- 6. USER EVENTS 
+
+CREATE TABLE user_events (
+    event_id VARCHAR(50) PRIMARY KEY,
+    user_id VARCHAR(20),
+    asin VARCHAR(20),
+    category_id INT,
+    event_type VARCHAR(50),
+    event_timestamp DATETIME,
+    primary_segment VARCHAR(100),
+    secondary_segments VARCHAR(500),
+    FOREIGN KEY (user_id) REFERENCES users(user_id),
+    FOREIGN KEY (asin) REFERENCES products(asin),
+    FOREIGN KEY (category_id) REFERENCES categories(id)
+);
+
+-- 7. ADs
+CREATE TABLE ads (
+    ad_id VARCHAR(50) PRIMARY KEY,
+    product_id VARCHAR(20),
+    ad_title VARCHAR(500),
+    ad_text VARCHAR(500),
+    ad_image_url VARCHAR(500),
+    target_keywords VARCHAR(500),
+    category_id INT,
+    category_name VARCHAR(255),
+    used_fallback_image VARCHAR(10),
+    FOREIGN KEY (product_id) REFERENCES products(asin),
+    FOREIGN KEY (category_id) REFERENCES categories(id)
+);
